@@ -3,13 +3,8 @@ import {DURATION} from './frames';
 import {clamp, easeOutCubic, range} from './math';
 
 /**
- * The whole page is one camera move: hero → crane up to
- * her face → macro on the earring (card) → down the neck to the pendant
- * (card) → down to the ring hand (card) → a fast rewind back to the wide
- * shot for the last line. `u` is scroll progress through the pinned stage.
- *
- * Film seconds: 0–5 hero→face, 5–10 face→earring, 10–15 earring→pendant,
- * 15–20 pendant→ring.
+ * The supplied clips move from the wide shot to the earring, pendant and
+ * ring, then rewind to the wide shot. `u` is the pinned stage progress.
  */
 
 const END = DURATION;
@@ -17,11 +12,11 @@ const END = DURATION;
 export const BEATS: Beat[] = [
   [0, 0],
   [0.055, 0], // hero holds while its type blurs away
-  [0.17, 5], // push in + crane up to her face
-  [0.25, 10], // fast push to the earring
-  [0.39, 10], // hold — card 01
-  [0.49, 15], // tilt down the neck
-  [0.63, 15], // hold — card 02
+  [0.17, 2.5], // move toward the earring
+  [0.25, 4.1], // earring
+  [0.39, 4.1], // hold — card 01
+  [0.49, 6.25], // pendant
+  [0.63, 6.25], // hold — card 02
   [0.73, END], // down to the ring hand
   [0.87, END], // hold — card 03
   [0.955, 0], // rewind to the wide shot
@@ -61,10 +56,9 @@ export const OUTRO_IN: [number, number] = [0.93, 0.975];
  */
 export const FOCAL: [t: number, x: number, y: number][] = [
   [0, 0.5, 0.5],
-  [5, 0.5, 0.36],
-  [10, 0.44, 0.56],
-  [15, 0.475, 0.8],
-  [END, 0.38, 0.47],
+  [4.1, 0.56, 0.5],
+  [6.25, 0.5, 0.5],
+  [END, 0.5, 0.5],
 ];
 
 export function focalAt(t: number): [number, number] {
