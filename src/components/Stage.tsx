@@ -32,7 +32,7 @@ export function Stage({onProgress}: Props) {
     const mobile = () => window.innerWidth < 768;
     const set: FrameSet = mobile() ? 'm' : 'd';
     // The hero frame, then every hold frame, so each landing is sharp first.
-    const holds = [0, 5, 10, 15, DURATION].map((s) => Math.round(s * FPS));
+    const holds = [0, 2.5, 4.1, 6.25, DURATION].map((s) => Math.round(s * FPS));
     const cancel = loadFrames(set, holds, (i, img) => {
       frames[i] = img;
       loaded++;

@@ -3,11 +3,10 @@
  * scrubbing a <video> means async seeks that drop under fast scrolling, while
  * pre-decoded bitmaps make picking a frame an array index.
  *
- * Source: one film of four shots chained through the
- * keyframes (hero → face → earring → pendant → ring), 24 fps.
+ * Source: the supplied clips, edited together at 24 fps.
  */
 
-export const FRAME_COUNT = 481;
+export const FRAME_COUNT = 182;
 export const FPS = 24;
 export const DURATION = (FRAME_COUNT - 1) / FPS;
 
