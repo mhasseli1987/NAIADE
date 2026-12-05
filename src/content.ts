@@ -1,24 +1,16 @@
-/**
- * All copy lives here. NAÏADE is a placeholder concept brand for this demo —
- * the pieces, prices and specs are invented.
- */
+/** Portfolio content for Mohammad Hasseli / ENZO.DEV. */
 
 export const brand = {
-  name: 'NAÏADE',
-  collection: 'The Deep End',
-  tagline: 'Fine jewellery for after hours',
+  name: 'ENZO.DEV',
+  collection: 'Selected work',
+  tagline: 'Independent web developer',
 };
 
-export const nav = ['Collections', 'Atelier', 'The Deep End', 'Journal'];
+export const nav = ['About', 'Approach', 'Connect'];
 
 export const hero = {
-  // Headline lines: roman parts render as capitals, italic parts stay lower-case.
-  headline: [
-    [{t: 'Born', i: true}, {t: ' in'}],
-    [{t: 'still water.'}],
-    [{t: 'Worn '}, {t: 'after', i: true}, {t: ' dark.'}],
-  ],
-  line: 'Pear-cut Paraíba tourmaline, set in 18K white gold.',
+  headline: [[{t: 'Thoughtful', i: true}], [{t: 'Digital'}], [{t: 'Experiences.'}]],
+  line: 'Mohammad Hasseli — independent web developer creating thoughtful digital experiences.',
 };
 
 export type Product = {
@@ -30,81 +22,76 @@ export type Product = {
   description: string;
   image: string;
   specs: [label: string, value: string][];
-  price: number;
+  href?: string;
 };
 
 const media = (f: string) => `${import.meta.env.BASE_URL}media/${f}`;
-
 export const products: Product[] = [
   {
-    id: 'undertow-drops',
+    id: 'web-development',
     index: '01',
-    eyebrow: 'Fine earrings',
-    name: ['Undertow', 'Drops'],
-    material: '18K white gold & Paraíba tourmaline',
-    description:
-      'A pair of pear-cut Paraíba drops hung from round brilliant studs on a hidden articulated link, so they move a half-beat after you do.',
+    eyebrow: 'What I do',
+    name: ['Web', 'Development'],
+    material: 'Design-led websites and web experiences',
+    description: 'I build considered, responsive websites that bring a clear idea to life through thoughtful design and smooth interactions.',
     image: media('earrings.webp'),
+    href: 'https://mhasseli1987.github.io/enzo-dev/',
     specs: [
-      ['Paraíba', '2 × 2.05 ct'],
-      ['Diamonds', '0.42 ct, D–F'],
-      ['Drop', '28 mm'],
+      ['Focus', 'Web experiences'],
+      ['Approach', 'Detail-led'],
+      ['Delivery', 'Responsive'],
     ],
-    price: 12400,
   },
   {
-    id: 'deep-end-pendant',
+    id: 'design-approach',
     index: '02',
-    eyebrow: 'Pendant necklace',
-    name: ['Deep End', 'Pendant'],
-    material: '18K white gold & Paraíba tourmaline',
-    description:
-      'One 3.1 ct pear in a four-claw basket, a single diamond at the bail and a chain fine enough to disappear against the skin.',
+    eyebrow: 'How I work',
+    name: ['Design', 'Approach'],
+    material: 'Clarity first. Craft in every detail.',
+    description: 'From the first visual direction to the final interaction, I focus on coherence, usability and the small details that make a site feel complete.',
     image: media('pendant.webp'),
+    href: 'https://github.com/mhasseli1987',
     specs: [
-      ['Paraíba', '3.10 ct'],
-      ['Chain', '42 + 3 cm'],
-      ['Metal', '18K white gold'],
+      ['Design', 'Intentional'],
+      ['Experience', 'User-focused'],
+      ['Motion', 'Purposeful'],
     ],
-    price: 9600,
   },
   {
-    id: 'night-swim-ring',
+    id: 'portfolio-links',
     index: '03',
-    eyebrow: 'Cocktail ring',
-    name: ['Night Swim', 'Ring'],
-    material: '18K white gold, Paraíba & pavé halo',
-    description:
-      'A pear-cut Paraíba ringed in a halo of hand-set micro-pavé, raised on a slim knife-edge band that sits flush with the finger beside it.',
+    eyebrow: 'Find me online',
+    name: ['Let’s', 'Connect'],
+    material: 'GitHub · LinkedIn · ENZO.DEV',
+    description: 'Explore my work, find me on GitHub and LinkedIn, or visit my portfolio to see more of what I do.',
     image: media('ring.webp'),
+    href: 'https://www.linkedin.com/in/mohammad-hasseli-59a624362/',
     specs: [
-      ['Paraíba', '3.40 ct'],
-      ['Halo', '28 × 0.01 ct'],
-      ['Band', '1.8 mm'],
+      ['Portfolio', 'ENZO.DEV'],
+      ['Code', 'GitHub'],
+      ['Profile', 'LinkedIn'],
     ],
-    price: 16200,
   },
 ];
 
 export const outro = {
-  line1: 'Three pieces.',
-  line2: ['One ', 'night swim.'],
+  line1: 'Mohammad',
+  line2: ['Hasseli', ' — ENZO.DEV'],
 };
 
 export const closing = {
-  eyebrow: 'The complete set',
-  title: ['Take the whole', 'deep end'],
-  body: 'Earrings, pendant and ring, cut from stones of the same parcel so their colour matches under any light. Delivered in one case, hand-finished in our atelier.',
-  setNote: 'Set of three',
+  eyebrow: 'Selected work · ENZO.DEV',
+  title: ['Mohammad', 'Hasseli'],
+  body: 'I create thoughtful websites that pair a clear visual direction with responsive development and fluid, purposeful motion.',
+  setNote: 'Explore my work',
 };
 
 export const footer = {
   columns: [
-    ['Shop', ['The Deep End', 'Earrings', 'Necklaces', 'Rings']],
-    ['Atelier', ['Our stones', 'Bespoke', 'Care & repairs', 'Book a viewing']],
-    ['Contact', ['LinkedIn', 'GitHub', 'ENZO.DEV']],
+    ['Portfolio', ['ENZO.DEV']],
+    ['Profiles', ['GitHub', 'LinkedIn']],
   ] as [string, string[]][],
-  concept: 'NAÏADE is a concept brand made for a design study. Pieces, prices and imagery are fictional.',
+  concept: 'Independent web development by Mohammad Hasseli.',
 };
 
 /** Maker credit — the person behind this build (ENZO.DEV). */
@@ -114,7 +101,12 @@ export const maker = {
   site: 'https://mhasseli1987.github.io/enzo-dev/',
   github: 'https://github.com/mhasseli1987',
   linkedin: 'https://www.linkedin.com/in/mohammad-hasseli-59a624362/',
+  email: 'mailto:mhasseli1987@gmail.com',
 };
 
-export const formatPrice = (n: number) =>
-  new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD', maximumFractionDigits: 0}).format(n);
+export const contactLinks: Record<string, string> = {
+  GitHub: 'https://github.com/mhasseli1987',
+  LinkedIn: 'https://www.linkedin.com/in/mohammad-hasseli-59a624362/',
+  'ENZO.DEV': 'https://mhasseli1987.github.io/enzo-dev/',
+  Email: maker.email,
+};

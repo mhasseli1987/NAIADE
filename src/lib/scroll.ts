@@ -13,7 +13,9 @@ let lenis: Lenis | null = null;
 
 export function startScroll(reducedMotion: boolean): () => void {
   if (!reducedMotion) {
-    lenis = new Lenis({lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.9});
+    lenis = new Lenis({lerp: 0.14, smoothWheel: true, wheelMultiplier: 1.05, syncTouch: true, touchMultiplier: 1.05});
+  } else {
+    lenis = null;
   }
 
   let raf = 0;

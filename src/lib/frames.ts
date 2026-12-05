@@ -1,22 +1,16 @@
-/**
- * The film runs off a decoded WebP frame sequence rather than a <video>:
- * scrubbing a <video> means async seeks that drop under fast scrolling, while
- * pre-decoded bitmaps make picking a frame an array index.
- *
- * Source: one film of four shots chained through the
- * keyframes (hero → face → earring → pendant → ring), 24 fps.
- */
-
-export const FRAME_COUNT = 481;
-export const FPS = 24;
+/** Scroll-scrubbed portfolio film frames, extracted from 1.mp4 at 24 fps. */
+export const SOURCE_FRAME_COUNT = 240;
+export const OUTPUT_FPS = 30;
+export const FRAME_COUNT = Math.round(((SOURCE_FRAME_COUNT - 1) / 24) * OUTPUT_FPS) + 1;
+export const FPS = OUTPUT_FPS;
 export const DURATION = (FRAME_COUNT - 1) / FPS;
 
-export type FrameSet = 'd' | 'm';
+export type FrameSet = 'portfolio' | 'portfolio-mobile';
 
-export const frameUrl = (set: FrameSet, i: number) =>
-  `${import.meta.env.BASE_URL}frames/${set}/c${String(i + 1).padStart(3, '0')}.webp`;
+/** Use the full-resolution source on phones too; the 720px source suits 2x displays. */
+export const frameUrl = (_set: FrameSet, i: number) =>
+  `${import.meta.env.BASE_URL}frames/portfolio_${String(i + 1).padStart(4, '0')}.webp`;
 
-/** Resting frames first, then every 32nd, every 16th… so a fast scroller always has a neighbour. */
 function loadOrder(count: number, priority: number[]): number[] {
   const seen = new Set<number>();
   const order: number[] = [];
@@ -26,7 +20,9 @@ function loadOrder(count: number, priority: number[]): number[] {
     order.push(i);
   };
   priority.forEach(push);
-  for (let stride = 32; stride >= 1; stride /= 2) for (let i = 0; i < count; i += stride) push(i);
+  for (let stride = 32; stride >= 1; stride /= 2) {
+    for (let i = 0; i < count; i += stride) push(i);
+  }
   push(count - 1);
   return order;
 }
@@ -36,13 +32,12 @@ function loadOne(src: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.decoding = 'async';
     img.src = src;
-    const done = () => resolve(img);
-    img.decode().then(done, () => (img.complete ? done() : (img.onload = done)));
+    img.decode().then(() => resolve(img), () => (img.complete ? resolve(img) : (img.onload = () => resolve(img))));
     img.onerror = () => reject(new Error(`Failed to load ${src}`));
   });
 }
 
-/** Streams the sequence coarse-to-fine, six requests at a time. Returns a cancel function. */
+/** Load the opening frame, then stream the rest coarse-to-fine. */
 export function loadFrames(
   set: FrameSet,
   priority: number[],
@@ -54,19 +49,25 @@ export function loadFrames(
   const worker = async () => {
     while (!cancelled && queue.length) {
       const i = queue.shift()!;
+      const sourceIndex = Math.min(SOURCE_FRAME_COUNT - 1, Math.round(i * 24 / OUTPUT_FPS));
       try {
-        const img = await loadOne(frameUrl(set, i));
+        const src = frameUrl(set, sourceIndex);
+        const img = imagesBySource.get(src) ?? await loadOne(src);
+        imagesBySource.set(src, img);
         if (!cancelled) onFrame(i, img);
       } catch {
-        // A missing frame just means its neighbour gets painted instead.
+        // A missing frame is skipped; the renderer draws its nearest neighbour.
       }
     }
   };
 
-  // The hero frame alone first, so it paints before anything competes.
   const first = queue.shift()!;
-  loadOne(frameUrl(set, first))
-    .then((img) => !cancelled && onFrame(first, img))
+  const imagesBySource = new Map<string, HTMLImageElement>();
+  loadOne(frameUrl(set, 0))
+    .then((img) => {
+      imagesBySource.set(frameUrl(set, 0), img);
+      if (!cancelled) onFrame(first, img);
+    })
     .catch(() => {})
     .finally(() => {
       for (let k = 0; k < 6; k++) void worker();

@@ -31,14 +31,14 @@ export function Preloader({progress}: {progress: number}) {
       }`}
     >
       <div className="text-center">
-        <p className="display text-[clamp(44px,8vw,96px)] tracking-[0.2em] text-bone">{brand.name}</p>
+        <p className="display text-[clamp(44px,8vw,96px)] tracking-[0.08em] text-bone">{brand.name}</p>
         <div className="mx-auto mt-6 h-px w-[min(240px,50vw)] overflow-hidden bg-bone/10">
           <div
             className="h-full origin-left bg-paraiba transition-transform duration-500 ease-silk"
             style={{transform: `scaleX(${done ? 1 : progress})`}}
           />
         </div>
-        <p className="label mt-4 text-bone/40">{brand.collection} · Paraíba tourmaline</p>
+        <p className="label mt-4 text-bone/70">{brand.tagline}</p>
       </div>
     </div>
   );

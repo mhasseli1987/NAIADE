@@ -2,30 +2,19 @@ import {createRemap, type Beat} from './timeRemap';
 import {DURATION} from './frames';
 import {clamp, easeOutCubic, range} from './math';
 
-/**
- * The whole page is one camera move: hero → crane up to
- * her face → macro on the earring (card) → down the neck to the pendant
- * (card) → down to the ring hand (card) → a fast rewind back to the wide
- * shot for the last line. `u` is scroll progress through the pinned stage.
- *
- * Film seconds: 0–5 hero→face, 5–10 face→earring, 10–15 earring→pendant,
- * 15–20 pendant→ring.
- */
-
 const END = DURATION;
 
+/** The vertical portrait edit plays once across the pinned scroll stage. */
 export const BEATS: Beat[] = [
   [0, 0],
-  [0.055, 0], // hero holds while its type blurs away
-  [0.17, 5], // push in + crane up to her face
-  [0.25, 10], // fast push to the earring
-  [0.39, 10], // hold — card 01
-  [0.49, 15], // tilt down the neck
-  [0.63, 15], // hold — card 02
-  [0.73, END], // down to the ring hand
-  [0.87, END], // hold — card 03
-  [0.955, 0], // rewind to the wide shot
-  [1, 0],
+  [0.1, 0],
+  [0.28, 2.2],
+  [0.43, 4.1],
+  [0.56, 6.1],
+  [0.69, 8.1],
+  [0.84, END],
+  [0.96, END],
+  [1, END],
 ];
 
 export const REMAP = createRemap(BEATS, DURATION);
@@ -33,12 +22,11 @@ export const REMAP = createRemap(BEATS, DURATION);
 export type CardWindow = {inA: number; inB: number; outA: number; outB: number; side: 'left' | 'right'};
 
 export const CARDS: CardWindow[] = [
-  {inA: 0.262, inB: 0.296, outA: 0.362, outB: 0.388, side: 'left'},
-  {inA: 0.502, inB: 0.536, outA: 0.602, outB: 0.628, side: 'right'},
-  {inA: 0.742, inB: 0.776, outA: 0.842, outB: 0.868, side: 'left'},
+  {inA: 0.22, inB: 0.25, outA: 0.34, outB: 0.37, side: 'left'},
+  {inA: 0.46, inB: 0.49, outA: 0.59, outB: 0.62, side: 'right'},
+  {inA: 0.71, inB: 0.74, outA: 0.84, outB: 0.87, side: 'left'},
 ];
 
-/** 0 → 1 as the card slides in (eased out), 1 → 0 as it leaves (eased in). */
 export function cardAmount(u: number, w: CardWindow): number {
   if (u <= w.inA || u >= w.outB) return 0;
   if (u < w.inB) return easeOutCubic(range(u, w.inA, w.inB));
@@ -47,24 +35,17 @@ export function cardAmount(u: number, w: CardWindow): number {
   return 1 - t * t * t;
 }
 
-/** How far through a card's hold we are (for the slow drift-in while it's open). */
 export const holdAmount = (u: number, w: CardWindow) => clamp((u - w.inA) / (w.outB - w.inA));
+export const HERO_OUT: [number, number] = [0.1, 0.17];
+export const OUTRO_IN: [number, number] = [0.9, 0.97];
 
-/** Hero copy out, outro copy in. */
-export const HERO_OUT: [number, number] = [0.006, 0.07];
-export const OUTRO_IN: [number, number] = [0.93, 0.975];
-
-/**
- * Where the jewel sits in the 16:9 frame (0–1) at each film second. Used to
- * keep the piece in view when a card narrows the film, and to steer the crop
- * on portrait phones.
- */
+/** Focal positions in the source portrait film at key moments. */
 export const FOCAL: [t: number, x: number, y: number][] = [
   [0, 0.5, 0.5],
-  [5, 0.5, 0.36],
-  [10, 0.44, 0.56],
-  [15, 0.475, 0.8],
-  [END, 0.38, 0.47],
+  [2.2, 0.5, 0.48],
+  [4.1, 0.5, 0.5],
+  [6.1, 0.5, 0.49],
+  [END, 0.5, 0.5],
 ];
 
 export function focalAt(t: number): [number, number] {

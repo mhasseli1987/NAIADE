@@ -1,6 +1,5 @@
-import {useState, type Ref} from 'react';
-import {brand, formatPrice, products, type Product} from '../content';
-import {bagStore} from '../lib/bag';
+import {type Ref} from 'react';
+import {brand, products, type Product} from '../content';
 
 type Props = {product: Product; side: 'left' | 'right'; ref?: Ref<HTMLElement>};
 
@@ -11,102 +10,73 @@ type Props = {product: Product; side: 'left' | 'right'; ref?: Ref<HTMLElement>};
  * The Stage drives `transform` and the `[data-k]` stagger directly.
  */
 export function ProductCard({product, side, ref}: Props) {
-  const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
-
-  const add = () => {
-    bagStore.add(product.id, qty);
-    bagStore.flash(product.id);
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 2400);
-  };
-
   return (
     <aside
       ref={ref}
-      aria-label={`${product.name.join(' ')} — add to bag`}
+      aria-label={product.name.join(' ')}
       style={{visibility: 'hidden'}}
-      className={`absolute z-30 flex flex-col bg-bone text-ink will-change-transform
-        max-md:inset-x-0 max-md:bottom-0 max-md:h-[68svh] max-md:rounded-t-[26px] max-md:px-5 max-md:pt-5 max-md:pb-5
-        md:inset-y-0 md:w-[clamp(420px,41vw,640px)] md:px-[clamp(28px,3vw,52px)] md:pt-24 md:pb-[clamp(20px,3vh,36px)]
+      className={`glass-card absolute z-30 flex flex-col overflow-y-auto text-bone will-change-transform
+        max-md:inset-x-4 max-md:bottom-4 max-md:max-h-[66svh] max-md:rounded-2xl max-md:px-5 max-md:pt-5 max-md:pb-5
+        md:inset-y-0 md:w-[clamp(360px,34vw,520px)] md:px-8 md:pt-28 md:pb-8
         ${side === 'left' ? 'md:left-0' : 'md:right-0'}`}
     >
-      <div data-k className="label flex items-center justify-between text-ink/45">
+      <div data-k className="label flex items-center justify-between text-bone/65">
         <span>
-          N°{product.index} <span className="text-ink/25">/ 0{products.length}</span>
+          {product.index} <span className="text-bone/45">/ 0{products.length}</span>
         </span>
         <span>{brand.collection}</span>
       </div>
 
       <div className="mt-[clamp(10px,2.4vh,26px)] max-md:flex max-md:items-end max-md:gap-4">
         <div className="min-w-0 flex-1">
-          <p data-k className="label text-paraiba-deep">
+          <p data-k className="label text-paraiba">
             {product.eyebrow}
           </p>
           <h3 data-k className="display mt-2 text-[clamp(40px,4.3vw,78px)] max-md:text-[40px]">
             {product.name[0]} <em>{product.name[1]}</em>
           </h3>
-          <p data-k className="mt-2 text-[13px] font-medium text-ink/70">
+          <p data-k className="mt-2 text-[13px] font-medium text-bone/80">
             {product.material}
           </p>
         </div>
       </div>
 
-      <p data-k className="mt-3 max-w-[46ch] text-[13px] leading-[1.55] text-ink/55 max-md:line-clamp-2 max-md:text-[12.5px]">
+      <p data-k className="mt-3 max-w-[46ch] text-[14px] leading-[1.65] text-bone/80 max-md:line-clamp-3">
         {product.description}
       </p>
 
       <figure
         data-k
-        className="relative mt-[clamp(12px,2.4vh,24px)] min-h-0 flex-1 overflow-hidden rounded-[22px] bg-[radial-gradient(70%_70%_at_50%_45%,#e2ded9,#cbc6c1)]"
+        className="relative mt-5 min-h-24 flex-1 overflow-hidden rounded-xl border border-white/10 bg-white/5"
       >
         <img
           src={product.image}
-          alt={`${product.name.join(' ')}, ${product.material}`}
-          className="absolute inset-0 m-auto h-full w-full object-contain [mask-image:radial-gradient(closest-side,black_72%,transparent)]"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-55 transition-transform duration-700 ease-out hover:scale-105"
         />
-        <figcaption className="label absolute bottom-3 left-4 text-ink/40">Paraíba · Brazil</figcaption>
-        <span className="label absolute top-3 right-4 text-ink/40">{product.index}</span>
+        <figcaption className="label absolute bottom-3 left-4 text-white/85">{product.material}</figcaption>
+        <span className="label absolute top-3 right-4 text-white/85">{product.index}</span>
       </figure>
 
-      <dl data-k className="mt-4 grid grid-cols-3 gap-3 border-t border-ink/10 pt-3">
+      <dl data-k className="mt-4 grid grid-cols-3 gap-3 border-t border-white/15 pt-3">
         {product.specs.map(([k, v]) => (
           <div key={k}>
-            <dt className="label text-ink/40">{k}</dt>
-            <dd className="mt-1 text-[12.5px] font-medium">{v}</dd>
+            <dt className="label text-bone/55">{k}</dt>
+            <dd className="mt-1 text-[12px] font-medium max-md:text-[11px]">{v}</dd>
           </div>
         ))}
       </dl>
 
-      <div data-k className="mt-4 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={add}
-          className="glint label h-12 flex-1 rounded-full bg-ink px-5 text-bone transition-colors duration-500 hover:bg-graphite"
-        >
-          <span className="relative z-10 inline-flex items-center gap-2">
-            {added ? (
-              <>
-                <span className="inline-block size-1.5 rounded-full bg-paraiba" /> Added to bag
-              </>
-            ) : (
-              'Add to bag'
-            )}
-          </span>
-        </button>
-        <div className="label flex h-12 items-center rounded-full border border-ink/15 text-ink/70">
-          <button type="button" aria-label="Decrease quantity" className="h-full px-3.5" onClick={() => setQty((q) => Math.max(1, q - 1))}>
-            −
-          </button>
-          <span className="w-4 text-center tabular-nums" aria-live="polite">
-            {qty}
-          </span>
-          <button type="button" aria-label="Increase quantity" className="h-full px-3.5" onClick={() => setQty((q) => Math.min(9, q + 1))}>
-            +
-          </button>
-        </div>
-        <p className="display ml-1 text-[clamp(26px,2.2vw,36px)] whitespace-nowrap">{formatPrice(product.price * qty)}</p>
-      </div>
+      <a
+        data-k
+        href={product.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="label mt-5 inline-flex h-12 min-h-12 items-center justify-center rounded-full border border-white/25 bg-white/10 px-6 text-bone transition-colors duration-200 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paraiba"
+      >
+        {product.id === 'web-development' ? 'Visit portfolio' : product.id === 'design-approach' ? 'Explore GitHub' : 'Connect on LinkedIn'}
+        <span aria-hidden className="ml-2">↗</span>
+      </a>
     </aside>
   );
 }

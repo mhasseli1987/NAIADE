@@ -1,5 +1,8 @@
 node_modules
 dist
 
+# Superseded low-resolution portfolio exports; the site uses the full-resolution set.
+/public/frames/portfolio-mobile_*.webp
+
 # Local Netlify folder
 .netlify

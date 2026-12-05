@@ -7,7 +7,7 @@ export function Outro({ref}: {ref?: Ref<HTMLDivElement>}) {
     <div
       ref={ref}
       style={{visibility: 'hidden'}}
-      className="pointer-events-none absolute inset-0 z-20 grid place-items-center px-5 text-center"
+      className="pointer-events-none absolute inset-0 z-20 grid place-items-end px-5 pb-[18vh] text-left md:pl-12"
     >
       <p className="display text-[clamp(52px,10.5vw,190px)]">
         <span className="block overflow-hidden pb-[0.08em]">

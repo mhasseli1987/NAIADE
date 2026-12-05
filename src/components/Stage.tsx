@@ -30,9 +30,9 @@ export function Stage({onProgress}: Props) {
     let loaded = 0;
 
     const mobile = () => window.innerWidth < 768;
-    const set: FrameSet = mobile() ? 'm' : 'd';
+    const set: FrameSet = mobile() ? 'portfolio-mobile' : 'portfolio';
     // The hero frame, then every hold frame, so each landing is sharp first.
-    const holds = [0, 5, 10, 15, DURATION].map((s) => Math.round(s * FPS));
+    const holds = [0, 2.2, 4.1, 6.1, DURATION].map((s) => Math.round(s * FPS));
     const cancel = loadFrames(set, holds, (i, img) => {
       frames[i] = img;
       loaded++;
@@ -82,6 +82,7 @@ export function Stage({onProgress}: Props) {
     let last = performance.now();
     let dirty = true;
     let lastKey = '';
+    let lastPrefetchCenter = -1;
     const cardE = [0, 0, 0];
     const heroEls = () => Array.from(heroRef.current?.querySelectorAll<HTMLElement>('[data-out]') ?? []);
     let heroNodes = heroEls();
@@ -111,12 +112,10 @@ export function Stage({onProgress}: Props) {
       const isMobile = mobile();
 
       // Playhead chases the remapped target but never slower than real time.
-      const target = REMAP.at(u);
+      const target = REMAP.at(Math.min(u * 1.15, 1));
       const diff = target - playhead;
-      const step = Math.max(1.25, Math.abs(diff) * 3.2) * dt;
-      const prev = playhead;
+      const step = Math.max(3, Math.abs(diff) * 8) * dt;
       playhead = Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
-      const velocity = Math.abs(playhead - prev) / Math.max(dt, 1e-3); // film-seconds per second
 
       // Cards
       let active = -1;
@@ -177,8 +176,34 @@ export function Stage({onProgress}: Props) {
 
       if (!onScreen || !W) return;
 
-      const frameIndex = clamp(Math.round(playhead * FPS), 0, FRAME_COUNT - 1);
-      const key = `${frameIndex}|${active}|${activeE.toFixed(4)}|${ok.toFixed(3)}|${u.toFixed(4)}`;
+      const renderPlayhead = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? target : playhead;
+      const framePosition = clamp(renderPlayhead * FPS, 0, FRAME_COUNT - 1);
+      const frameIndex = Math.floor(framePosition);
+      const nextIndex = Math.min(FRAME_COUNT - 1, frameIndex + 1);
+      const prefetchCenter = Math.round(target * FPS);
+      if (Math.abs(prefetchCenter - lastPrefetchCenter) >= 5) {
+        lastPrefetchCenter = prefetchCenter;
+        const head = prefetchCenter >= frameIndex ? 1 : -1;
+        const prefetchIndices = Array.from({length: 18}, (_, i) =>
+          clamp(prefetchCenter + head * (i + 1), 0, FRAME_COUNT - 1),
+        ).filter((index) => !frames[index]);
+        for (let start = 0; start < Math.min(prefetchIndices.length, 8); start += 4) {
+          void Promise.all(prefetchIndices.slice(start, start + 4).map(async (index) => {
+            const sourceIndex = Math.min(239, Math.round(index * 24 / FPS));
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = `${import.meta.env.BASE_URL}frames/${set === 'portfolio-mobile' ? 'portfolio-mobile' : 'portfolio'}_${String(sourceIndex + 1).padStart(4, '0')}.webp`;
+            try {
+              await img.decode();
+              if (!frames[index]) frames[index] = img;
+              dirty = true;
+            } catch {
+              // Keep rendering the nearest decoded frame during slow connections.
+            }
+          }));
+        }
+      }
+      const key = `${framePosition.toFixed(2)}|${active}|${activeE.toFixed(4)}|${ok.toFixed(3)}|${u.toFixed(4)}`;
       if (!dirty && key === lastKey) return;
       lastKey = key;
       dirty = false;
@@ -201,21 +226,19 @@ export function Stage({onProgress}: Props) {
         }
       }
 
-      const [fx, fy] = focalAt(playhead);
+      const [fx, fy] = isMobile ? [0.5, 0.5] : focalAt(renderPlayhead);
       // Lean in while a card is open, plus a slow drift through each hold.
       const hold = active >= 0 ? holdAmount(u, CARDS[active]) : 0;
-      const zoom = 1 + 0.06 * activeE + 0.035 * hold * activeE;
+      const zoom = 0.92 + 0.03 * activeE + 0.015 * hold * activeE;
 
-      // Motion blur at speed: let the previous frame linger.
-      const persist = clamp((velocity - 2.2) * 0.07, 0, 0.55);
-      if (persist > 0.01 && active < 0) {
-        ctx.globalAlpha = 1 - persist;
-        draw(img, rx, ry, rw, rh, fx, fy, zoom);
+      ctx.globalAlpha = 1;
+      draw(img, rx, ry, rw, rh, fx, fy, zoom);
+      const next = frames[nextIndex];
+      const blend = framePosition - frameIndex;
+      if (next && next !== img && blend > 0.02) {
+        ctx.globalAlpha = blend;
+        draw(next, rx, ry, rw, rh, fx, fy, zoom);
         ctx.globalAlpha = 1;
-        dirty = true; // keep painting until the trail settles
-      } else {
-        ctx.globalAlpha = 1;
-        draw(img, rx, ry, rw, rh, fx, fy, zoom);
       }
 
       // Dim under the outro type.
@@ -240,9 +263,10 @@ export function Stage({onProgress}: Props) {
   }, [onProgress]);
 
   return (
-    <section ref={root} id="film" aria-label="The Deep End — film" className="relative h-[1500svh] max-md:h-[1300svh]">
+    <section ref={root} id="film" aria-label="ENZO.DEV portfolio film" className="relative h-[1000svh] max-md:h-[850svh]">
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/10" />
         {/* Lens falloff + a floor of shadow for the type */}
         <div
           aria-hidden

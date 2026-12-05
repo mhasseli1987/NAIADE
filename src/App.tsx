@@ -5,7 +5,6 @@ import {Nav} from './components/Nav';
 import {Stage} from './components/Stage';
 import {Closing} from './components/Closing';
 import {Footer} from './components/Footer';
-import {BagDrawer} from './components/BagDrawer';
 import {Preloader} from './components/Preloader';
 
 export default function App() {
@@ -24,7 +23,6 @@ export default function App() {
         <Closing />
       </main>
       <Footer />
-      <BagDrawer />
       <div className="grain" aria-hidden />
     </div>
   );
