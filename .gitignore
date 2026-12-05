@@ -6,3 +6,7 @@ dist
 
 # Local Netlify folder
 .netlify
+
+# Source archives and extracted PNGs stay local.
+/*.zip
+/_frames_in/

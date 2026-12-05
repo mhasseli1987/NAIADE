@@ -1,7 +1,7 @@
-/** Scroll-scrubbed portfolio film frames, extracted from 1.mp4 at 24 fps. */
-export const SOURCE_FRAME_COUNT = 240;
-export const OUTPUT_FPS = 30;
-export const FRAME_COUNT = Math.round(((SOURCE_FRAME_COUNT - 1) / 24) * OUTPUT_FPS) + 1;
+/** Full-resolution frames supplied in 1-png-frames.zip. */
+export const SOURCE_FRAME_COUNT = 251;
+export const OUTPUT_FPS = 25;
+export const FRAME_COUNT = SOURCE_FRAME_COUNT;
 export const FPS = OUTPUT_FPS;
 export const DURATION = (FRAME_COUNT - 1) / FPS;
 
@@ -9,7 +9,7 @@ export type FrameSet = 'portfolio' | 'portfolio-mobile';
 
 /** Use the full-resolution source on phones too; the 720px source suits 2x displays. */
 export const frameUrl = (_set: FrameSet, i: number) =>
-  `${import.meta.env.BASE_URL}frames/portfolio_${String(i + 1).padStart(4, '0')}.webp`;
+  `${import.meta.env.BASE_URL}frames/portfolio_${String(i + 1).padStart(4, '0')}.webp?v=png251`;
 
 function loadOrder(count: number, priority: number[]): number[] {
   const seen = new Set<number>();
@@ -31,9 +31,9 @@ function loadOne(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = 'async';
-    img.src = src;
-    img.decode().then(() => resolve(img), () => (img.complete ? resolve(img) : (img.onload = () => resolve(img))));
     img.onerror = () => reject(new Error(`Failed to load ${src}`));
+    img.src = src;
+    img.decode().then(() => resolve(img), reject);
   });
 }
 
@@ -49,7 +49,7 @@ export function loadFrames(
   const worker = async () => {
     while (!cancelled && queue.length) {
       const i = queue.shift()!;
-      const sourceIndex = Math.min(SOURCE_FRAME_COUNT - 1, Math.round(i * 24 / OUTPUT_FPS));
+      const sourceIndex = i;
       try {
         const src = frameUrl(set, sourceIndex);
         const img = imagesBySource.get(src) ?? await loadOne(src);

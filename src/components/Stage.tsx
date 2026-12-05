@@ -1,5 +1,5 @@
 import {useEffect, useRef} from 'react';
-import {DURATION, FPS, FRAME_COUNT, loadFrames, type FrameSet} from '../lib/frames';
+import {DURATION, FPS, FRAME_COUNT, frameUrl, loadFrames, type FrameSet} from '../lib/frames';
 import {clamp, pinProgress, range} from '../lib/math';
 import {onFrame} from '../lib/scroll';
 import {CARDS, HERO_OUT, OUTRO_IN, REMAP, cardAmount, focalAt, holdAmount} from '../lib/timeline';
@@ -10,7 +10,7 @@ import {Outro} from './Outro';
 import {ChapterRail} from './ChapterRail';
 
 /** Frames the preloader waits for before lifting (coarse spread across the film). */
-const READY_AT = 28;
+const READY_AT = FRAME_COUNT;
 
 type Props = {onProgress: (loaded: number) => void};
 
@@ -111,11 +111,11 @@ export function Stage({onProgress}: Props) {
       const onScreen = rect.bottom > 0 && rect.top < window.innerHeight;
       const isMobile = mobile();
 
-      // Playhead chases the remapped target but never slower than real time.
+      // Frame-rate independent easing avoids an abrupt stop at the target.
       const target = REMAP.at(Math.min(u * 1.15, 1));
       const diff = target - playhead;
-      const step = Math.max(3, Math.abs(diff) * 8) * dt;
-      playhead = Math.abs(diff) <= step ? target : playhead + Math.sign(diff) * step;
+      playhead += diff * (1 - Math.exp(-18 * dt));
+      if (Math.abs(target - playhead) < 0.001) playhead = target;
 
       // Cards
       let active = -1;
@@ -189,10 +189,9 @@ export function Stage({onProgress}: Props) {
         ).filter((index) => !frames[index]);
         for (let start = 0; start < Math.min(prefetchIndices.length, 8); start += 4) {
           void Promise.all(prefetchIndices.slice(start, start + 4).map(async (index) => {
-            const sourceIndex = Math.min(239, Math.round(index * 24 / FPS));
             const img = new Image();
             img.decoding = 'async';
-            img.src = `${import.meta.env.BASE_URL}frames/${set === 'portfolio-mobile' ? 'portfolio-mobile' : 'portfolio'}_${String(sourceIndex + 1).padStart(4, '0')}.webp`;
+            img.src = frameUrl(set, index);
             try {
               await img.decode();
               if (!frames[index]) frames[index] = img;
