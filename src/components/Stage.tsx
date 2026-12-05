@@ -228,9 +228,11 @@ export function Stage({onProgress}: Props) {
       const [fx, fy] = isMobile ? [0.5, 0.5] : focalAt(renderPlayhead);
       // Lean in while a card is open, plus a slow drift through each hold.
       const hold = active >= 0 ? holdAmount(u, CARDS[active]) : 0;
-      const zoom = 0.92 + 0.03 * activeE + 0.015 * hold * activeE;
+      const zoom = 1 + 0.03 * activeE + 0.015 * hold * activeE;
 
       ctx.globalAlpha = 1;
+      ctx.fillStyle = '#060809';
+      ctx.fillRect(0, 0, W, H);
       draw(img, rx, ry, rw, rh, fx, fy, zoom);
       const next = frames[nextIndex];
       const blend = framePosition - frameIndex;
